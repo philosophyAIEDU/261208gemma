@@ -16,5 +16,5 @@ coverage
 *.bin
 *.pt
 *.h5ad
-models/
-hf_cache/
+/models/
+/hf_cache/
