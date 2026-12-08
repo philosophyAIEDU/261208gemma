@@ -10,6 +10,7 @@
 | 페이지 | 경로 | 내용 |
 |---|---|---|
 | **처음 시작하기** | `/start` | 입문자용 4단계: OS 선택 → PowerShell/터미널 여는 법 → 계정 준비 → 설치·로그인·실행을 각각 복사 1번으로. 단계별 완료 저장, “막혔어요” 해결법, Windows 가상환경 활성화 불필요 |
+| **내 AI 연결하기** | `/my-ai` | 내 PC의 AI 자동 찾기. MedGemma 2와 여러 턴 스트리밍 대화(LiteRT-LM `--cors-origin`), CellGemma 공식 온라인 데모 임베드 + 로컬 브리지(`/tools/cellgemma_bridge.py`)로 공식 예제 예측 실행 |
 | 홈 | `/` | 히어로(SVG 다이아몬드 일러스트), 모델 카드, 6단계 학습 로드맵(진도 저장) |
 | 공개 AI 입문 | `/learn` | 개념 20가지, 자동차 비유, 데이터 흐름 SVG, 비교표, 메모리 계산기 |
 | 모델 상세 | `/models/:slug` | 데이터 파일로 자동 생성 (입문/심화 설명, 검증 배지, 출처·확인일) |
@@ -37,6 +38,7 @@ React 19 · TypeScript · Vite 8 · Tailwind CSS 4 · React Router 7 · Lucide R
 npm install
 npm run dev          # http://127.0.0.1:5173
 npm test             # 단위 테스트 (Vitest)
+npm run test:bridge  # CellGemma 브리지 보안·입력 검증 테스트 (Python 3.10+)
 npm run build        # 타입 검사 + 빌드 + 사전 렌더링 → dist/
 npm run serve:dist   # 배포본을 Netlify와 비슷하게 확인 (http://127.0.0.1:4173)
 npm run test:e2e     # E2E 테스트 (Playwright, dist 필요)

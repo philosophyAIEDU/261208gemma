@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { BookOpenCheck, Cloud, Laptop } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { BookOpenCheck, Cloud, Laptop, Radar } from 'lucide-react';
 import { Callout, ExternalLink, PageHeader, SectionTitle } from '@/components/ui';
 import { CellGemmaConceptLab, MedGemmaConceptLab } from '@/features/learning-lab/ConceptLabs';
-import { CellGemmaLocalInfo, MedGemmaLocalPanel } from '@/features/local-runtime/LocalRuntimePanel';
 
 function ModelTabs({ cell, med, id }: { cell: React.ReactNode; med: React.ReactNode; id: string }) {
   const [tab, setTab] = useState<'cell' | 'med'>('cell');
@@ -45,9 +45,10 @@ export default function LabPage() {
           <div className="grid gap-4 md:grid-cols-2">
             <div className="card">
               <h3 className="text-lg">CellGemma</h3>
-              <p className="mt-2 text-sm muted">공식 발표에 따르면 Google Colab, Google AI Studio, Hugging Face Space 데모가 함께 공개되었습니다(보도 기준). 이 사이트는 해당 링크 주소를 직접 확인하지 못했으므로 공식 페이지의 링크를 이용하세요.</p>
+              <p className="mt-2 text-sm muted">공식 Gemma 문서가 안내하는 두 가지 클라우드 경로입니다(2026-12-08 원문 확인). 온라인 데모는 <Link to="/my-ai#cellgemma" className="underline">내 AI 연결</Link> 페이지 안에서도 열 수 있습니다.</p>
               <ul className="mt-3 space-y-1 text-sm">
-                <li><ExternalLink href="https://deepmind.google/models/gemma/cellgemma/">CellGemma 공식 소개 페이지</ExternalLink></li>
+                <li><ExternalLink href="https://huggingface.co/spaces/google/cellgemma">공식 온라인 데모 (Hugging Face Space)</ExternalLink></li>
+                <li><ExternalLink href="https://colab.research.google.com/github/google-gemma/docs/blob/main/docs/notebooks/cellgemma-inference.ipynb">공식 Colab 노트북 (추론 예제)</ExternalLink></li>
                 <li><ExternalLink href="https://huggingface.co/google/cellgemma-e4b">Hugging Face 공식 모델 카드</ExternalLink></li>
               </ul>
             </div>
@@ -73,10 +74,14 @@ export default function LabPage() {
 
       <section className="section" id="mode-c">
         <div className="container-page">
-          <SectionTitle eyebrow="Mode C · Local Runtime" title="모드 C: 실제 로컬 AI 연결 (선택 기능)">
-            내 PC에서 실행 중인 로컬 런타임과 이 사이트를 연결합니다. 두 모델은 사용 방식이 달라 같은 채팅 API를 억지로 적용하지 않았습니다.
+          <SectionTitle eyebrow="Mode C · Local Runtime" title="모드 C: 실제 로컬 AI 연결">
+            내 PC에서 실행 중인 AI를 이 사이트가 찾아 연결합니다. 두 모델은 사용 방식이 달라 같은 채팅 화면을 억지로 적용하지 않았습니다.
           </SectionTitle>
-          <ModelTabs id="mode-c" cell={<CellGemmaLocalInfo />} med={<MedGemmaLocalPanel />} />
+          <div className="grid gap-4 md:grid-cols-2">
+            <div className="card"><h3 className="text-lg">MedGemma 2 · 대화</h3><p className="mt-2 text-sm muted">내 PC의 LiteRT-LM 서버와 연결해 여러 번 주고받는 대화를 나눕니다. 답변은 생성되는 대로 실시간으로 표시됩니다.</p></div>
+            <div className="card"><h3 className="text-lg">CellGemma · 예측</h3><p className="mt-2 text-sm muted">비대화형 모델이라 채팅 대신 공식 예제 예측을 실행하고, 변화가 큰 유전자 순위를 표로 봅니다. 공식 온라인 데모도 함께 제공합니다.</p></div>
+          </div>
+          <Link to="/my-ai" className="btn-gold mt-5" data-testid="lab-my-ai"><Radar aria-hidden className="h-4 w-4" />내 AI 연결하기 페이지로</Link>
         </div>
       </section>
     </>

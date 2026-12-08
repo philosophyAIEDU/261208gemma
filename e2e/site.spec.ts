@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const routes = ['/', '/learn', '/models/cellgemma', '/models/medgemma-2', '/compare', '/download', '/start', '/guides/medgemma-2-local', '/hardware', '/lab', '/education', '/ethics', '/faq', '/about'];
+const routes = ['/', '/learn', '/models/cellgemma', '/models/medgemma-2', '/compare', '/download', '/start', '/my-ai', '/guides/medgemma-2-local', '/hardware', '/lab', '/education', '/ethics', '/faq', '/about'];
 
 function trackErrors(page: Page) {
   const errors: string[] = [];
@@ -44,7 +44,7 @@ test.describe('모든 페이지', () => {
 
 test('상단 메뉴 / 모바일 메뉴로 모든 페이지 이동', async ({ page, isMobile }) => {
   await page.goto('/');
-  const labels = ['공개 AI 입문', 'CellGemma', 'MedGemma 2', 'AI 모델 비교', '다운로드 센터', '내 PC 성능 확인', 'AI 실습 연구실', '전공별 교육 활용', 'AI 윤리와 보안', '자주 묻는 질문', '필로소피 AI 교육 소개'];
+  const labels = ['공개 AI 입문', 'CellGemma', 'MedGemma 2', 'AI 모델 비교', '다운로드 센터', '내 PC 성능 확인', '내 AI 연결', 'AI 실습 연구실', '전공별 교육 활용', 'AI 윤리와 보안', '자주 묻는 질문', '필로소피 AI 교육 소개'];
   for (const label of labels) {
     if (isMobile) {
       await page.getByTestId('mobile-menu-button').click();
@@ -118,7 +118,7 @@ test('다운로드 센터: 공식 링크 목적지와 명령어 복사', async (
   await page.goto('/download?model=medgemma-2-e4b-litert&platform=windows&method=runtime');
   const external = page.locator('a[target="_blank"]');
   for (const href of await external.evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).href))) {
-    expect(href).toMatch(/^(https:\/\/(huggingface\.co|developers\.google\.com|deepmind\.google|blog\.google|research\.google|codelabs\.developers\.google\.com|github\.com|storage\.googleapis\.com|www\.apache\.org|philosophyaiedu\.com|www\.marktechpost\.com|cbirt\.net)\/|mailto:)/);
+    expect(href).toMatch(/^(https:\/\/(huggingface\.co|developers\.google\.com|deepmind\.google|blog\.google|research\.google|codelabs\.developers\.google\.com|github\.com|storage\.googleapis\.com|www\.apache\.org|philosophyaiedu\.com|www\.marktechpost\.com|cbirt\.net|colab\.research\.google\.com|gemma\.ai|pypi\.org)\/|mailto:)/);
   }
   await page.getByTestId('terms-check').check();
   await expect(page.getByRole('heading', { name: '7. 모델 실행 (GPU 백엔드)' })).toBeVisible();
@@ -131,41 +131,145 @@ test('다운로드 센터: 공식 링크 목적지와 명령어 복사', async (
   await expect(page.locator('[role="progressbar"]')).toHaveCount(0);
 });
 
-test('실습 연구실: 가상 데이터 라벨과 로컬 연결 상태', async ({ page }) => {
+test('실습 연구실: 가상 데이터 라벨과 내 AI 연결 안내', async ({ page }) => {
   await page.goto('/lab');
   await expect(page.getByTestId('simulation-label').first()).toContainText('교육용 가상 데이터 — 실제 AI 추론 결과가 아닙니다');
   await page.getByTestId('toggle-observed').click();
   await page.getByTestId('mode-a-med-tab').click();
   await page.getByTestId('reveal-claims').click();
-  await page.getByTestId('mode-c-med-tab').click();
+  await page.getByTestId('lab-my-ai').click();
+  await expect(page).toHaveURL(/\/my-ai$/);
+});
 
-  // 서버 없음 → 연결되지 않음 (성공으로 표시되면 안 됨)
-  await page.route('**/local-llm/v1/models', (r) => r.abort('connectionrefused'));
-  await page.getByTestId('local-url').fill('/local-llm');
-  await page.getByTestId('check-connection').click();
+const MODELS_URL = 'http://127.0.0.1:9379/v1/models';
+const CHAT_URL = 'http://127.0.0.1:9379/v1/chat/completions';
+const sse = (parts: string[]) => parts.map((p) => `data: ${JSON.stringify({ object: 'chat.completion.chunk', choices: [{ index: 0, delta: { content: p } }] })}\n\n`).join('') + 'data: [DONE]\n\n';
+
+test('내 AI 연결: MedGemma 2 연결 상태와 대화 (모의 서버)', async ({ page }) => {
+  await page.route(MODELS_URL, (r) => r.abort('connectionrefused'));
+  await page.goto('/my-ai');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('내 AI 연결하기');
+  // 서버 명령에 지금 열린 사이트 주소가 CORS 허용으로 자동 입력되고, loopback 에만 바인딩
+  const setup = page.getByTestId('medgemma-setup');
+  await expect(setup).toContainText(/serve --host 127\.0\.0\.1 --port 9379 --cors-origin http:\/\/(127\.0\.0\.1|localhost):4173/);
+  await expect(setup).toContainText('import --from-huggingface-repo=litert-community/medgemma-2-e4b-it-litert-lm medgemma-2-e4b-it.litertlm medgemma-2-e4b');
+
+  // 외부 주소 차단
+  await setup.locator('summary').click();
+  await page.getByTestId('local-url').fill('http://192.168.0.5:9379');
+  await expect(page.getByTestId('check-connection')).toBeDisabled();
+  await page.getByTestId('local-url').fill('http://127.0.0.1:9379');
+
+  // 서버 없음 → 찾지 못함
+  await page.getByTestId('scan-button').click();
   await expect(page.getByTestId('connection-status')).toHaveAttribute('data-state', 'unreachable');
+  await expect(page.getByTestId('chat-input')).toBeDisabled();
 
-  // 다른 모델 → 모델 불일치
-  await page.unroute('**/local-llm/v1/models');
-  await page.route('**/local-llm/v1/models', (r) => r.fulfill({ json: { data: [{ id: 'gemma-4-e4b' }] } }));
+  // 등록된 모델 없음 → 모델 불일치
+  await page.unroute(MODELS_URL);
+  await page.route(MODELS_URL, (r) => r.fulfill({ json: { object: 'list', data: [] } }));
   await page.getByTestId('check-connection').click();
   await expect(page.getByTestId('connection-status')).toHaveAttribute('data-state', 'model-mismatch');
+  await expect(page.getByTestId('connection-status')).toContainText('import');
 
   // 서버 오류
-  await page.unroute('**/local-llm/v1/models');
-  await page.route('**/local-llm/v1/models', (r) => r.fulfill({ status: 500, body: 'x' }));
+  await page.unroute(MODELS_URL);
+  await page.route(MODELS_URL, (r) => r.fulfill({ status: 500, body: 'x' }));
   await page.getByTestId('check-connection').click();
   await expect(page.getByTestId('connection-status')).toHaveAttribute('data-state', 'server-error');
 
-  // 모의 서버 응답 → 연결 성공 (실제 LiteRT-LM 테스트가 아님)
-  await page.unroute('**/local-llm/v1/models');
-  await page.route('**/local-llm/v1/models', (r) => r.fulfill({ json: { data: [{ id: 'medgemma-2-e4b-it' }] } }));
+  // 모의 응답 → 연결 성공 (실제 LiteRT-LM 테스트가 아님)
+  await page.unroute(MODELS_URL);
+  await page.route(MODELS_URL, (r) => r.fulfill({ json: { object: 'list', data: [{ id: 'medgemma-2-e4b', object: 'model' }] } }));
   await page.getByTestId('check-connection').click();
   await expect(page.getByTestId('connection-status')).toHaveAttribute('data-state', 'connected');
+  await expect(page.getByTestId('scan-med')).toContainText('찾았어요');
 
-  // 외부 주소 차단
-  await page.getByTestId('local-url').fill('http://192.168.0.5:9379');
-  await expect(page.getByTestId('check-connection')).toBeDisabled();
+  const bodies: { model: string; stream: boolean; messages: { role: string; content: string }[] }[] = [];
+  let n = 0;
+  await page.route(CHAT_URL, async (r) => {
+    bodies.push(r.request().postDataJSON());
+    n += 1;
+    await r.fulfill({ status: 200, headers: { 'content-type': 'text/event-stream' }, body: sse(n === 1 ? ['Medical AI ', 'can be wrong.'] : ['Second ', 'answer.']) });
+  });
+
+  // 동의 전에는 보낼 수 없음
+  await page.getByTestId('chat-input').fill('What are the limits of medical AI?');
+  await expect(page.getByTestId('chat-send')).toBeDisabled();
+  await page.getByTestId('chat-ack').check();
+  await page.getByTestId('chat-send').click();
+  await expect(page.getByTestId('chat-assistant').first()).toContainText('Medical AI can be wrong.');
+  await expect(page.getByTestId('chat-assistant').first()).toContainText('실제 로컬 모델 출력');
+
+  // 두 번째 질문: Enter 로 전송, 이전 대화가 함께 전달됨 (여러 턴)
+  await page.getByTestId('chat-backend').selectOption('gpu');
+  await page.getByTestId('chat-input').fill('Give one example.');
+  await page.getByTestId('chat-input').press('Enter');
+  await expect(page.getByTestId('chat-assistant').nth(1)).toContainText('Second answer.');
+  expect(bodies[0].stream).toBe(true);
+  expect(bodies[0].model).toBe('medgemma-2-e4b');
+  expect(bodies[1].model).toBe('medgemma-2-e4b,gpu');
+  expect(bodies[1].messages.map((m) => m.role)).toEqual(['system', 'user', 'assistant', 'user']);
+  expect(bodies[1].messages[2].content).toBe('Medical AI can be wrong.');
+
+  // 개인정보 패턴 → 전송 차단
+  await page.getByTestId('chat-input').fill('환자 연락처 010-1234-5678');
+  await expect(page.getByTestId('chat-send')).toBeDisabled();
+
+  await page.getByTestId('chat-clear').click();
+  await expect(page.getByTestId('chat-assistant')).toHaveCount(0);
+
+  // 연결 성공 후에는 다음 방문 때 자동으로 찾기
+  await expect(page.getByTestId('auto-scan')).toBeChecked();
+});
+
+test('내 AI 연결: CellGemma 공식 데모와 로컬 브리지 (모의 브리지)', async ({ page }) => {
+  await page.route('https://google-cellgemma.hf.space/**', (r) => r.fulfill({ contentType: 'text/html', body: '<html><body>demo</body></html>' }));
+  await page.route('http://127.0.0.1:9380/health', (r) => r.abort('connectionrefused'));
+  await page.goto('/my-ai');
+  await page.getByTestId('tab-cell').click();
+
+  // 공식 데모는 누르기 전에는 불러오지 않음
+  await expect(page.getByTestId('cellgemma-demo-frame')).toHaveCount(0);
+  await page.getByTestId('cellgemma-demo-load').click();
+  await expect(page.getByTestId('cellgemma-demo-frame')).toHaveAttribute('src', 'https://google-cellgemma.hf.space');
+
+  // 용량 확인 전에는 설치 명령을 보여 주지 않음
+  const setup = page.getByTestId('cellgemma-setup');
+  await expect(setup).toContainText('15.5GB');
+  await expect(setup.locator('pre')).toHaveCount(1); // 삭제 명령(접힘)만
+  await page.getByTestId('cellgemma-consent').check();
+  await expect(setup).toContainText(/cellgemma_bridge\.py --allow-origin http:\/\/(127\.0\.0\.1|localhost):4173/);
+
+  await page.getByTestId('cellgemma-check').click();
+  await expect(page.getByTestId('cellgemma-status')).toHaveAttribute('data-state', 'unreachable');
+
+  // 모의 브리지: 준비 완료 (실제 CellGemma 실행이 아님)
+  await page.unroute('http://127.0.0.1:9380/health');
+  await page.route('http://127.0.0.1:9380/health', (r) => r.fulfill({ json: {
+    service: 'cellgemma-bridge', version: '1.0.0', model: 'google/cellgemma-e4b', status: 'ready', message: '준비 완료', device: 'cuda:0', busy: false,
+    presets: [
+      { id: 'tahoe-panobinostat', label: '공식 예제 1: 약물', dataset: 'tahoe', available: true, n_cells: 3 },
+      { id: 'k562-myc-knockdown', label: '공식 예제 2: 유전자 녹다운', dataset: 'k562', available: true, n_cells: 2 },
+    ],
+    allowed_tokens: [512, 1024, 2048, 4096, 8192],
+  } }));
+  let sent: Record<string, unknown> | null = null;
+  await page.route('http://127.0.0.1:9380/predict', async (r) => {
+    sent = r.request().postDataJSON();
+    await r.fulfill({ json: { preset: 'k562-myc-knockdown', dataset: 'k562', cell_index: 1, max_new_tokens: 1024, elapsed_seconds: 12.3, up: ['GENEA'], down: ['GENEB'], n_up: 1, n_down: 1, top_lfc: [{ gene: 'GENEB', lfc: -0.5 }, { gene: 'GENEA', lfc: 0.2 }], raw_output: '+GENEA -GENEB' } });
+  });
+  await page.getByTestId('cellgemma-check').click();
+  await expect(page.getByTestId('cellgemma-status')).toHaveAttribute('data-state', 'ready');
+  await expect(page.getByTestId('scan-cell')).toContainText('찾았어요');
+  await page.getByTestId('cellgemma-preset').selectOption('k562-myc-knockdown');
+  await page.getByTestId('cellgemma-cell').fill('1');
+  await page.getByTestId('cellgemma-run').click();
+  await expect(page.getByTestId('cellgemma-result')).toContainText('실제 CellGemma 출력');
+  await expect(page.getByTestId('cellgemma-result')).toContainText('GENEB');
+  expect(sent).toEqual({ preset: 'k562-myc-knockdown', cell_index: 1, max_new_tokens: 1024 });
+  // 채팅 입력창이 없음 (비대화형)
+  await expect(page.getByTestId('cellgemma-panel').locator('textarea')).toHaveCount(0);
 });
 
 test('키보드 접근성: 본문 건너뛰기 링크', async ({ page, isMobile }) => {

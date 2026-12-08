@@ -30,10 +30,12 @@ function MemoryChart() {
           </ResponsiveContainer>
         )}
       </div>
-      <table className="sr-only">
-        <caption>추론 메모리 표</caption>
-        <tbody>{data.map((d) => <tr key={d.name}><th>{d.name}</th><td>{d.label}</td></tr>)}</tbody>
-      </table>
+      <div className="sr-only">
+        <table>
+          <caption>추론 메모리 표</caption>
+          <tbody>{data.map((d) => <tr key={d.name}><th>{d.name}</th><td>{d.label}</td></tr>)}</tbody>
+        </table>
+      </div>
     </figure>
   );
 }

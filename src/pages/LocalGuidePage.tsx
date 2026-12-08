@@ -39,7 +39,7 @@ export default function LocalGuidePage() {
           </div>
           <div className="mt-10 space-y-3">
             <Callout tone="gold" title="Ollama로 실행할 수 있나요?">Google 공식 자료에서 MedGemma 2의 Ollama 모델 태그를 확인하지 못해 실행법을 제공하지 않습니다. 공식 지원이 확인되면 이 페이지에 추가하겠습니다.</Callout>
-            <Callout tone="info" title="다음 단계">9단계 서버를 실행했다면 <Link to="/lab#mode-c" className="underline">AI 실습 연구실의 로컬 AI 연결</Link>에서 연결 상태를 확인해 보세요.</Callout>
+            <Callout tone="info" title="다음 단계">9단계 서버를 실행했다면 <Link to="/my-ai" className="underline">내 AI 연결하기</Link>에서 연결 상태를 확인하고 대화해 보세요.</Callout>
           </div>
         </div>
       </section>

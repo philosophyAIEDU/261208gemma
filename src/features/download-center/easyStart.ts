@@ -69,8 +69,72 @@ export function runCommand(os: EasyOS, backend: 'gpu' | 'cpu', question: string)
   return `${cdCommand(os)}\n${cmd}`;
 }
 
-export function serveCommand(os: EasyOS) {
-  return `${cdCommand(os)}\n${bin(os, 'litert-lm')} serve --host 127.0.0.1 --port 9379`;
+/** litert-lm serve 가 목록(/v1/models)에 보여 주는 것은 "가져오기(import)"한 모델뿐이므로, 사이트 연결 전에 한 번 등록합니다. */
+export const IMPORT_ID = 'medgemma-2-e4b';
+export const MEDGEMMA_PORT = 9379;
+
+export function importCommand(os: EasyOS) {
+  return `${cdCommand(os)}\n${bin(os, 'litert-lm')} import --from-huggingface-repo=${LITERT_REPO} ${LITERT_FILE} ${IMPORT_ID}`;
+}
+
+/** 명령에 넣을 웹사이트 주소(origin)를 검증합니다. 셸 특수문자가 섞인 값은 거부합니다. */
+export function safeOrigin(origin: string | undefined | null): string | null {
+  if (!origin) return null;
+  return /^https?:\/\/[A-Za-z0-9.-]+(:\d{1,5})?$/.test(origin) ? origin : null;
+}
+
+/**
+ * 로컬 서버 실행. --cors-origin 을 지정하면 그 웹사이트(이 사이트)만 브라우저에서 접근할 수 있습니다.
+ * (LiteRT-LM 0.20.1 공개 소스에서 --cors-origin 옵션과 기본 host 127.0.0.1 을 확인)
+ */
+export function serveCommand(os: EasyOS, origin?: string | null) {
+  const o = safeOrigin(origin);
+  return `${cdCommand(os)}\n${bin(os, 'litert-lm')} serve --host 127.0.0.1 --port ${MEDGEMMA_PORT}${o ? ` --cors-origin ${o}` : ''}`;
+}
+
+/* ---------------- CellGemma 로컬 브리지 ---------------- */
+
+export const CG_FOLDER = 'cellgemma-lab';
+export const CG_PORT = 9380;
+export const CG_BRIDGE_FILE = 'cellgemma_bridge.py';
+
+function cgCd(os: EasyOS) {
+  return isWin(os) ? `Set-Location "$HOME\\${CG_FOLDER}"` : `cd ~/${CG_FOLDER}`;
+}
+
+/** 공식 모델 카드의 설치 패키지(transformers torch accelerate safetensors huggingface_hub) + numpy */
+export function cellgemmaInstallCommand(os: EasyOS) {
+  const pkgs = 'pip install -U pip transformers torch accelerate safetensors huggingface_hub numpy';
+  if (isWin(os)) {
+    return [
+      `New-Item -ItemType Directory -Force -Path "$HOME\\${CG_FOLDER}" | Out-Null`,
+      cgCd(os),
+      'py -m venv .venv',
+      `${bin(os, 'python')} -m ${pkgs}`,
+    ].join('\n');
+  }
+  return [`mkdir -p ~/${CG_FOLDER}`, cgCd(os), 'python3 -m venv .venv', `${bin(os, 'python')} -m ${pkgs}`].join('\n');
+}
+
+export function cellgemma4bitCommand(os: EasyOS) {
+  return `${cgCd(os)}\n${bin(os, 'python')} -m pip install -U bitsandbytes`;
+}
+
+export function cellgemmaBridgeDownloadCommand(os: EasyOS, origin: string | null) {
+  const o = safeOrigin(origin) ?? 'https://<이 사이트 주소>';
+  const url = `${o}/tools/${CG_BRIDGE_FILE}`;
+  return isWin(os)
+    ? `${cgCd(os)}\nInvoke-WebRequest -Uri "${url}" -OutFile ${CG_BRIDGE_FILE}`
+    : `${cgCd(os)}\ncurl -fsSL -o ${CG_BRIDGE_FILE} "${url}"`;
+}
+
+export function cellgemmaRunCommand(os: EasyOS, origin: string | null, fourBit = false) {
+  const o = safeOrigin(origin);
+  return `${cgCd(os)}\n${bin(os, 'python')} ${CG_BRIDGE_FILE}${o ? ` --allow-origin ${o}` : ''}${fourBit ? ' --load-in-4bit' : ''}`;
+}
+
+export function cellgemmaRemoveCommand(os: EasyOS) {
+  return isWin(os) ? `Remove-Item -Recurse -Force "$HOME\\${CG_FOLDER}"` : `rm -rf ~/${CG_FOLDER}`;
 }
 
 export function removeCommand(os: EasyOS) {

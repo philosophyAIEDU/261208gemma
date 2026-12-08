@@ -12,6 +12,7 @@
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test --trace off",
+    "test:bridge": "python3 -m unittest discover -s tests/python",
     "check-links": "node scripts/check-links.mjs",
     "serve:dist": "node scripts/serve-dist.mjs 4173"
   },

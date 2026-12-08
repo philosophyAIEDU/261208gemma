@@ -6,7 +6,7 @@ import { useLocalStorage } from '@/hooks/useLocalStorage';
 import { detectSensitive } from '@/features/local-runtime/client';
 import {
   DEFAULT_QUESTION, LITERT_REPO, installCommand, loginCommand, pythonCheckCommand, pythonInstallHint,
-  removeCommand, runCommand, sanitizeQuestion, serveCommand, terminalHowTo, type EasyOS,
+  removeCommand, runCommand, sanitizeQuestion, terminalHowTo, type EasyOS,
 } from '@/features/download-center/easyStart';
 
 interface EasyState { os: EasyOS | null; done: string[] }
@@ -208,7 +208,7 @@ export default function EasyStartPage() {
             <div className="card border-emerald-400 text-center" role="status">
               <PartyPopper aria-hidden className="mx-auto h-10 w-10 text-gold-500" />
               <p className="mt-2 text-xl font-bold">축하합니다! 공개 AI를 내 컴퓨터에서 직접 실행했습니다.</p>
-              <p className="mt-1 muted">이제 <Link to="/education" className="underline">전공별 수업안</Link>으로 학생들과 나눌 방법을 찾아보세요.</p>
+              <p className="mt-1 muted">이제 <Link to="/my-ai" className="underline">내 AI 연결하기</Link>에서 이 사이트 화면으로 대화해 보거나, <Link to="/education" className="underline">전공별 수업안</Link>으로 학생들과 나눌 방법을 찾아보세요.</p>
             </div>
           )}
 
@@ -218,9 +218,9 @@ export default function EasyStartPage() {
               <p className="mt-1 text-sm muted">터미널을 열고 <b>4단계 실행 명령만</b> 다시 붙여넣으면 됩니다. 설치·로그인은 한 번이면 충분합니다.</p>
             </div>
             <div className="card min-w-0">
-              <h3 className="text-lg">이 사이트와 연결하려면</h3>
-              <p className="mt-1 text-sm muted">로컬 서버를 켜 두고 <Link to="/lab#mode-c" className="underline">실습 연구실 모드 C</Link>를 이용하세요.</p>
-              <div className="mt-2"><CodeBlock code={serveCommand(os)} label="로컬 서버 (내 PC에서만 접속)" /></div>
+              <h3 className="text-lg">이 사이트에서 대화하려면</h3>
+              <p className="mt-1 text-sm muted">터미널 대신 이 사이트 화면에서 MedGemma 2와 대화할 수 있습니다. 등록·서버 명령 2개만 더 붙여넣으면 됩니다.</p>
+              <Link to="/my-ai" className="btn-gold mt-3 text-sm" data-testid="easy-to-my-ai">내 AI 연결하기 →</Link>
             </div>
             <div className="card min-w-0">
               <h3 className="text-lg">다 쓰고 지우려면</h3>

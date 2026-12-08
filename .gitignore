@@ -18,3 +18,4 @@ coverage
 *.h5ad
 /models/
 /hf_cache/
+__pycache__/

@@ -37,7 +37,7 @@ export function CellGemmaConceptLab() {
           )}
         </div>
         <figcaption className="text-xs muted">가상 유전자 6개의 log-fold change. 0보다 크면 증가, 작으면 감소.</figcaption>
-        <table className="sr-only"><caption>가상 데이터 표</caption><thead><tr><th>유전자</th><th>가상 예측</th><th>가상 관측</th></tr></thead><tbody>{virtualExpression.map((r) => <tr key={r.gene}><td>{r.gene}</td><td>{r.predicted}</td><td>{r.observed}</td></tr>)}</tbody></table>
+        <div className="sr-only"><table><caption>가상 데이터 표</caption><thead><tr><th>유전자</th><th>가상 예측</th><th>가상 관측</th></tr></thead><tbody>{virtualExpression.map((r) => <tr key={r.gene}><td>{r.gene}</td><td>{r.predicted}</td><td>{r.observed}</td></tr>)}</tbody></table></div>
       </figure>
       <button type="button" className="btn-outline" onClick={() => setShowObserved((s) => !s)} aria-pressed={showObserved} data-testid="toggle-observed">{showObserved ? '관측값 숨기기' : '가상 관측값과 비교하기'}</button>
       {showObserved && (

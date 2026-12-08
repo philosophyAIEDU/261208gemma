@@ -67,7 +67,7 @@ export async function checkStatus(baseUrl: string, fetchImpl: typeof fetch = fet
         state: 'model-mismatch',
         message: models.length
           ? `서버는 응답했지만 MedGemma 2 모델을 찾지 못했습니다. 현재 모델: ${models.join(', ')}`
-          : '서버는 응답했지만 모델 목록이 비어 있습니다. 먼저 litert-lm run 으로 모델을 내려받았는지 확인하세요.',
+          : '서버는 응답했지만 등록된 모델이 없습니다. “모델 등록(import)” 명령을 한 번 실행한 뒤 “다시 확인”을 누르세요(서버는 켜 둔 채로 괜찮습니다).',
         models,
       };
     }
@@ -78,7 +78,7 @@ export async function checkStatus(baseUrl: string, fetchImpl: typeof fetch = fet
       state: 'unreachable',
       message: aborted
         ? '응답 시간이 초과되었습니다. 서버가 실행 중인지 확인하세요.'
-        : '서버에 연결하지 못했습니다. 서버가 꺼져 있거나, 브라우저 보안 정책(CORS·로컬 네트워크 접근 제한)으로 차단되었을 수 있습니다.',
+        : '서버에 연결하지 못했습니다. ① 서버를 켰는지 ② 서버 명령에 --cors-origin(이 사이트 주소)을 넣었는지 ③ 브라우저가 “로컬 네트워크 접근”을 물었을 때 허용했는지 확인하세요.',
       models: [],
     };
   } finally {
@@ -132,4 +132,118 @@ export function detectSensitive(text: string): string[] {
   if (/[\w.+-]+@[\w-]+\.[\w.]+/.test(text)) hits.push('이메일 주소');
   if (/(환자\s*번호|등록\s*번호|MRN)\s*[:：]?\s*\d+/i.test(text)) hits.push('환자 식별 번호 형태');
   return hits;
+}
+
+/* ---------------- 대화(여러 턴) · 스트리밍 ---------------- */
+
+export interface ChatMessage {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
+export type BackendChoice = 'auto' | 'gpu' | 'cpu';
+
+/** LiteRT-LM serve 는 model 값 "<id>,<backend>" 형식으로 실행 장치를 받습니다(0.20.1 소스 확인). */
+export function modelParam(model: string, backend: BackendChoice) {
+  return backend === 'auto' ? model : `${model},${backend}`;
+}
+
+/** 최근 대화만 보냅니다(긴 대화로 메모리가 부족해지는 것을 방지). */
+export function trimHistory(messages: ChatMessage[], maxMessages = 12): ChatMessage[] {
+  const recent = messages.slice(-maxMessages);
+  // 첫 메시지는 항상 사용자 메시지가 되도록 맞춥니다.
+  while (recent.length && recent[0].role !== 'user') recent.shift();
+  return recent;
+}
+
+/** OpenAI 호환 SSE 조각을 해석합니다. 남은(미완성) 줄은 rest 로 돌려줍니다. */
+export function parseSSE(buffer: string): { deltas: string[]; done: boolean; rest: string } {
+  const lines = buffer.split(/\r?\n/);
+  const rest = lines.pop() ?? '';
+  const deltas: string[] = [];
+  let done = false;
+  for (const line of lines) {
+    const t = line.trim();
+    if (!t.startsWith('data:')) continue;
+    const data = t.slice(5).trim();
+    if (data === '[DONE]') {
+      done = true;
+      continue;
+    }
+    try {
+      const j = JSON.parse(data) as { choices?: { delta?: { content?: string | null } }[] };
+      const c = j.choices?.[0]?.delta?.content;
+      if (typeof c === 'string' && c) deltas.push(c);
+    } catch {
+      /* 형식이 다른 줄은 무시 */
+    }
+  }
+  return { deltas, done, rest };
+}
+
+/**
+ * 여러 턴 대화를 스트리밍으로 보냅니다. onDelta 로 글자가 생성되는 대로 전달합니다.
+ * signal 로 중단할 수 있습니다. 반환값은 전체 답변입니다.
+ */
+export async function streamChat(
+  baseUrl: string,
+  model: string,
+  history: ChatMessage[],
+  onDelta: (text: string) => void,
+  signal?: AbortSignal,
+  fetchImpl: typeof fetch = fetch,
+): Promise<string> {
+  if (!isAllowedBaseUrl(baseUrl)) throw new Error('허용되지 않은 주소입니다.');
+  const res = await fetchImpl(`${normalizeBase(baseUrl)}/v1/chat/completions`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    signal,
+    body: JSON.stringify({
+      model,
+      stream: true,
+      messages: [{ role: 'system', content: EDU_SYSTEM_PROMPT }, ...trimHistory(history)],
+    }),
+  });
+  if (!res.ok) {
+    let detail = '';
+    try {
+      detail = (await res.text()).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 300);
+    } catch {
+      /* ignore */
+    }
+    throw new Error(`서버 오류 (${res.status})${detail ? `: ${detail}` : ''}`);
+  }
+  const ctype = res.headers.get('content-type') ?? '';
+  // 스트리밍을 지원하지 않는 서버라면 일반 JSON 응답으로 처리
+  if (!ctype.includes('event-stream') || !res.body) {
+    const json = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+    const content = json.choices?.[0]?.message?.content;
+    if (typeof content !== 'string') throw new Error('응답 형식을 해석할 수 없습니다.');
+    onDelta(content);
+    return content;
+  }
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buf = '';
+  let full = '';
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buf += decoder.decode(value, { stream: true });
+    const parsed = parseSSE(buf);
+    buf = parsed.rest;
+    for (const d of parsed.deltas) {
+      full += d;
+      onDelta(d);
+    }
+    if (parsed.done) break;
+  }
+  if (buf) {
+    const parsed = parseSSE(buf + '\n');
+    for (const d of parsed.deltas) {
+      full += d;
+      onDelta(d);
+    }
+  }
+  return full;
 }
