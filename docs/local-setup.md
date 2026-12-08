@@ -11,7 +11,9 @@ npm run dev   # http://127.0.0.1:5173
 
 ## 2. MedGemma 2 E4B (LiteRT-LM) 실행 — 요약
 
-사이트의 `/guides/medgemma-2-local`에 명령어별 입력 위치·정상 출력·오류 해결이 있습니다.
+입문자는 사이트의 **`/start`(처음 시작하기)** 를 권장합니다. 운영체제별로 PowerShell/터미널 여는 법부터 안내하고, 설치·로그인·실행을 각각 한 번의 복사-붙여넣기로 묶었습니다(가상환경의 python/hf/litert-lm 실행 파일을 경로로 직접 호출하므로 Windows에서 `Activate.ps1`이나 실행 정책 변경이 필요 없습니다).
+
+자세한 버전인 `/guides/medgemma-2-local`에 명령어별 입력 위치·정상 출력·오류 해결이 있습니다.
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate     # Windows: py -m venv .venv ; .\.venv\Scripts\Activate.ps1

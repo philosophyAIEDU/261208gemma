@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const routes = ['/', '/learn', '/models/cellgemma', '/models/medgemma-2', '/compare', '/download', '/guides/medgemma-2-local', '/hardware', '/lab', '/education', '/ethics', '/faq', '/about'];
+const routes = ['/', '/learn', '/models/cellgemma', '/models/medgemma-2', '/compare', '/download', '/start', '/guides/medgemma-2-local', '/hardware', '/lab', '/education', '/ethics', '/faq', '/about'];
 
 function trackErrors(page: Page) {
   const errors: string[] = [];
@@ -188,4 +188,42 @@ test('모바일 레이아웃에서 가로 스크롤이 생기지 않는다', asy
     expect(inner, r).toBeLessThanOrEqual(deviceWidth);
     expect(scroll, r).toBeLessThanOrEqual(deviceWidth + 1);
   }
+});
+
+test('처음 시작하기: OS 선택·단계 완료 저장·질문 정리', async ({ page }) => {
+  await page.goto('/start');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('처음 시작하기');
+  await page.getByTestId('easy-os-mac').click();
+  const install = page.getByTestId('easy-step-install').locator('pre');
+  await expect(install).toContainText('./.venv/bin/python');
+  await expect(install).not.toContainText('source ');
+  await page.getByTestId('easy-os-windows').click();
+  await expect(page.getByTestId('terminal-howto')).toContainText('PowerShell 여는 법');
+  await expect(page.getByTestId('terminal-howto')).toContainText('PS C:');
+  await expect(install).toContainText('.\\.venv\\Scripts\\python.exe');
+  await expect(install).not.toContainText('Activate.ps1');
+  await expect(page.getByTestId('easy-step-login')).toContainText('auth login');
+  await expect(page.getByTestId('easy-step-run')).toContainText('litert-community/medgemma-2-e4b-it-litert-lm');
+
+  await page.getByTestId('easy-question').fill('say "hi" $HOME `x`');
+  const run = page.getByTestId('easy-step-run');
+  await expect(run).toContainText('--prompt="say hi HOME x"');
+  await page.getByTestId('easy-cpu').check();
+  await expect(run).toContainText('--backend=cpu');
+
+  await page.getByTestId('easy-done-prepare').click();
+  await page.getByTestId('easy-done-account').click();
+  await expect(page.getByTestId('easy-progress')).toHaveText('2 / 5 단계 완료');
+  await page.reload();
+  await expect(page.getByTestId('easy-progress')).toHaveText('2 / 5 단계 완료');
+  await expect(page.getByTestId('easy-os-windows')).toHaveAttribute('aria-checked', 'true');
+});
+
+test('다운로드 센터와 헤더에서 처음 시작하기로 이동', async ({ page }) => {
+  await page.goto('/download');
+  await page.getByTestId('easy-banner').click();
+  await expect(page).toHaveURL(/\/start$/);
+  await page.goto('/');
+  await page.getByTestId('header-easy-start').click();
+  await expect(page).toHaveURL(/\/start$/);
 });

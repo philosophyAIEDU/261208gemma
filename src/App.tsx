@@ -14,6 +14,7 @@ import EthicsPage from '@/pages/EthicsPage';
 import FaqPage from '@/pages/FaqPage';
 import AboutPage from '@/pages/AboutPage';
 import NotFoundPage from '@/pages/NotFoundPage';
+import EasyStartPage from '@/pages/EasyStartPage';
 
 export default function App() {
   return (
@@ -25,6 +26,7 @@ export default function App() {
           <Route path="models/:slug" element={<ModelPage />} />
           <Route path="compare" element={<ComparePage />} />
           <Route path="download" element={<DownloadPage />} />
+          <Route path="start" element={<EasyStartPage />} />
           <Route path="guides/medgemma-2-local" element={<LocalGuidePage />} />
           <Route path="hardware" element={<HardwarePage />} />
           <Route path="lab" element={<LabPage />} />

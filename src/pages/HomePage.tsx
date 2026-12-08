@@ -74,7 +74,7 @@ export default function HomePage() {
             </blockquote>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link to="/learn" className="btn-gold"><BookOpen aria-hidden className="h-4 w-4" />공개 AI 처음 공부하기</Link>
-              <Link to="/download" className="btn border border-cream-100/30 text-cream-100 hover:bg-cream-100/10"><Download aria-hidden className="h-4 w-4" />AI 모델 다운로드하기</Link>
+              <Link to="/start" className="btn border border-cream-100/30 text-cream-100 hover:bg-cream-100/10"><Download aria-hidden className="h-4 w-4" />AI 모델 다운로드하기</Link>
               <Link to="/hardware" className="btn border border-cream-100/30 text-cream-100 hover:bg-cream-100/10"><Cpu aria-hidden className="h-4 w-4" />내 컴퓨터에서 실행할 수 있을까?</Link>
             </div>
           </div>
