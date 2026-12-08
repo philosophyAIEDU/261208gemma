@@ -17,7 +17,7 @@ export function ModelCard({ model }: { model: AIModel }) {
     { to: `/models/${model.slug}`, label: '모델 소개', Icon: BookOpen },
     { to: `/models/${model.slug}#education`, label: '교육 활용', Icon: GraduationCap },
     { to: `/download?model=${model.modelVariants[0].id}`, label: '공식 다운로드', Icon: Download },
-    { to: model.id === 'medgemma-2' ? '/guides/medgemma-2-local' : '/lab#mode-b', label: '실습 방법', Icon: FlaskConical },
+    { to: model.id === 'medgemma-2' ? '/start' : '/lab#mode-b', label: '실습 방법', Icon: FlaskConical },
   ];
   return (
     <article className="card relative overflow-hidden" aria-labelledby={`card-${model.id}`}>

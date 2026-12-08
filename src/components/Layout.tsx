@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Menu, X, Sun, Moon, Monitor, Type, Mail } from 'lucide-react';
+import { Menu, X, Sun, Moon, Monitor, Type, Mail, Rocket } from 'lucide-react';
 import { navItems, SITE } from '@/data/site';
 import { useSettings, type ThemeMode } from '@/hooks/useSettings';
 import { usePageMeta } from '@/hooks/usePageMeta';
@@ -66,6 +66,7 @@ function Header() {
       <div className="container-page flex h-16 items-center justify-between gap-4">
         <Logo />
         <div className="flex items-center gap-2">
+          <NavLink to="/start" className="btn-gold whitespace-nowrap px-3 py-1.5 text-sm" data-testid="header-easy-start"><Rocket aria-hidden className="h-4 w-4" /><span>처음 시작하기</span></NavLink>
           <div className="hidden sm:block"><SettingsControls /></div>
           <button type="button" className="rounded-xl border border-cream-200 p-2 lg:hidden dark:border-navy-700" aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen((o) => !o)} data-testid="mobile-menu-button">
             {open ? <X aria-hidden className="h-5 w-5" /> : <Menu aria-hidden className="h-5 w-5" />}
@@ -83,6 +84,7 @@ function Header() {
       {open && (
         <div id="mobile-menu" ref={menuRef} className="border-t border-cream-200 lg:hidden dark:border-navy-800">
           <nav aria-label="모바일 메뉴" className="container-page py-3">
+            <Link to="/start" className="btn-gold mb-3 w-full justify-center">처음 시작하기 — 쉬운 다운로드 4단계</Link>
             <ul className="grid grid-cols-2 gap-1">
               {navItems.map((n) => (
                 <li key={n.to}><NavLink to={n.to} end={n.to === '/'} className={(p) => `block ${linkCls(p)}`}>{n.label}</NavLink></li>

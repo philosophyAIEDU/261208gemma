@@ -5,9 +5,9 @@
 | 항목 | 결과 | 방법 |
 |---|---|---|
 | TypeScript 타입 검사 | ✅ 통과 | `npm run typecheck` (빌드에 포함) |
-| 프로덕션 빌드 + 사전 렌더링 | ✅ 통과 (13개 경로 + 404, sitemap, robots) | `npm run build` |
-| 단위 테스트 | ✅ 26/26 통과 | `npm test` (Vitest) |
-| E2E 테스트 | ✅ 48 통과 / 2 의도적 건너뜀 | `npm run test:e2e` (데스크톱 Chrome + Pixel 7 에뮬레이션) |
+| 프로덕션 빌드 + 사전 렌더링 | ✅ 통과 (14개 경로 + 404, sitemap, robots) | `npm run build` |
+| 단위 테스트 | ✅ 31/31 통과 | `npm test` (Vitest) |
+| E2E 테스트 | ✅ 54 통과 / 2 의도적 건너뜀 | `npm run test:e2e` (데스크톱 Chrome + Pixel 7 에뮬레이션) |
 | 실제 로컬 AI 실행 (MedGemma 2 / CellGemma) | ❌ **테스트 미완료** | 개발 환경에 GPU·모델 파일 없음, Hugging Face 접근 불가 |
 | 외부 링크 도달성 | ⚠️ 부분 확인 | `npm run check-links` — 이 환경에서는 github.com, storage.googleapis.com, apache.org만 응답. 나머지는 네트워크 정책으로 확인 불가 |
 
@@ -16,11 +16,12 @@
 - `features/hardware-checker/recommend.test.ts` (8): RTX 4060 8GB + RAM 16GB → MedGemma 2 E4B 양자화 추천, RAM 부족 시 판정 하향, GPU 없음 → CPU 백엔드 안내, 미지원 OS, 26B는 80GB 이상만, Apple 통합 메모리 = 테스트 필요, CellGemma는 절대 “권장” 아님, 클라우드 선호·저장공간 경고
 - `features/local-runtime/client.test.ts` (8): loopback/프록시만 허용, 모델 목록 파싱, 연결 성공/모델 불일치/서버 오류/연결 불가 판정, 외부 주소 요청 차단, 개인정보 패턴 감지
 - `features/model-catalog/lessonMarkdown.test.ts` (3): 수업안 필수 항목, 45/90분 합계, 8개 전공
+- `features/download-center/easyStart.test.ts` (5): Windows 명령에 Activate.ps1·실행 정책 변경 없음, mac/linux는 source 없이 경로 직접 호출, 로그인 블록 마지막 줄이 `hf auth login`(붙여넣은 줄이 토큰 입력으로 먹히지 않도록), 질문의 따옴표·$·백틱 제거, 공식 저장소명·loopback 서버
 - `data/models/models.test.ts` (7): id 고유성, 필수 필드, https 링크, 출처 참조 무결성, 미확인 값에 수치 없음, 비대화형 모델 표시, 다운로드 버튼 라벨 구분
 
 ## E2E (Playwright)
 
-- 13개 페이지: HTTP 200, h1 1개, description/canonical, **브라우저 콘솔 오류 없음**(하이드레이션 오류 포함) — 데스크톱·모바일
+- 14개 페이지: HTTP 200, h1 1개, description/canonical, **브라우저 콘솔 오류 없음**(하이드레이션 오류 포함) — 데스크톱·모바일
 - 사전 렌더링 HTML에 본문·JSON-LD·FAQPage 포함, sitemap에 모델 URL 포함
 - 없는 경로 404
 - 상단 메뉴(데스크톱)·햄버거 메뉴(모바일)로 11개 페이지 이동
@@ -31,8 +32,9 @@
 - 전공 선택, 90분 수업안, Markdown 파일 다운로드 내용 확인
 - 다운로드 센터: 외부 링크 도메인이 공식/허용 목록인지, PowerShell 한 줄 명령 표시, 클립보드 복사, 가짜 진행률 없음
 - 실습 연구실: 가상 데이터 라벨, 로컬 연결 상태 5종(연결 불가/모델 불일치/서버 오류/연결 성공은 **모의 응답**), 외부 주소 차단
+- 처음 시작하기(/start): OS 선택에 따라 명령 변경, PowerShell 여는 법·확인법 표시, 질문 특수문자 제거, CPU 전환, 단계 완료가 새로고침 후 유지, 헤더·다운로드 센터 배너에서 이동 (개발 중 모바일 가로 넘침 발견 후 수정)
 - 키보드: 본문 건너뛰기 링크
-- 모바일: 13개 페이지 가로 넘침 없음 (개발 중 /education 넘침 발견 후 수정)
+- 모바일: 14개 페이지 가로 넘침 없음 (개발 중 /education 넘침 발견 후 수정)
 
 ## 수동 확인
 

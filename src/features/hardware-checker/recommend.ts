@@ -99,7 +99,7 @@ export function assessLiteRT(input: HardwareInput): VariantAssessment {
     runtime: 'LiteRT-LM',
     feasibility,
     reasons,
-    guide: { label: 'MedGemma 2 로컬 실행 가이드', to: '/guides/medgemma-2-local' },
+    guide: { label: '처음 시작하기 (쉬운 4단계)', to: '/start' },
   };
 }
 
@@ -214,7 +214,8 @@ export function recommend(input: HardwareInput): Recommendation {
     cloudAlternative:
       '공식 클라우드 경로(Google Colab, 공식 데모)를 이용하면 설치 없이 실제 모델을 체험할 수 있습니다. Google 계정이 필요하고, 무료 GPU는 할당 시간과 종류가 제한되며, 유료 요금제를 쓰면 비용이 발생할 수 있습니다.',
     guides: [
-      { label: 'MedGemma 2 로컬 실행 가이드', to: '/guides/medgemma-2-local' },
+      { label: '처음 시작하기 (쉬운 4단계)', to: '/start' },
+      { label: 'MedGemma 2 로컬 실행 가이드 (자세히)', to: '/guides/medgemma-2-local' },
       { label: '다운로드 센터', to: '/download' },
       { label: 'AI 실습 연구실 (공식 클라우드 실습)', to: '/lab#mode-b' },
     ],

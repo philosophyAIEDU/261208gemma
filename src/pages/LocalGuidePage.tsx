@@ -11,6 +11,7 @@ export default function LocalGuidePage() {
       <JsonLd data={{ '@context': 'https://schema.org', '@type': 'HowTo', name: 'MedGemma 2 E4B를 LiteRT-LM으로 로컬 실행하기', inLanguage: 'ko', step: medgemmaLocalSteps.map((s, i) => ({ '@type': 'HowToStep', position: i + 1, name: s.title, text: s.purpose })) }} />
       <PageHeader eyebrow="Local Setup Guide" title="MedGemma 2 입문자용 로컬 실행 가이드" lead="공식 LiteRT-LM 경로로 MedGemma 2 E4B 양자화 모델(.litertlm)을 내 컴퓨터에서 실행합니다. 명령어를 복사해 순서대로 붙여넣으세요.">
         <div className="mt-6 max-w-3xl space-y-3">
+          <Callout tone="gold" title="더 쉬운 버전이 있습니다">명령어가 낯설다면 <Link to="/start" className="underline font-semibold">처음 시작하기(복사·붙여넣기 4번)</Link>부터 해 보세요. 이 페이지는 각 명령의 의미까지 알고 싶은 분을 위한 자세한 버전입니다.</Callout>
           <Callout tone="danger" title="교육·연구용입니다">실행 결과는 진단·처방·치료 추천이 아닙니다. 실제 환자 정보를 입력하지 마세요.</Callout>
           <Callout tone="info" title="공식 문서와 대조한 내용">
             명령어는 <ExternalLink href="https://developers.google.com/health-ai-developer-foundations/medgemma/get-started">공식 Get started 문서</ExternalLink>와 <ExternalLink href="https://developers.google.com/edge/litert-lm/models/medgemma-2">LiteRT-LM MedGemma 2 페이지</ExternalLink>를 기준으로 작성했습니다(2026-12-08, 검색 색인으로 대조). 실행 직전 공식 문서를 한 번 더 확인하세요.
