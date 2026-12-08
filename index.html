@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>필로소피 오픈 AI 연구소 — 길 위에 놓인 다이아몬드, 오픈소스 AI</title>
+    <meta name="description" content="공개 AI 모델을 배우고, 직접 다운로드하고, 실행하며 교수님의 전공과 새로운 가능성을 연결하는 한국어 교육 플랫폼." />
+    <link rel="canonical" href="http://localhost:4173/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="필로소피 오픈 AI 연구소" />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:title" content="필로소피 오픈 AI 연구소" />
+    <meta property="og:description" content="길 위에 놓인 다이아몬드, 오픈소스 AI" />
+    <meta property="og:image" content="/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0B172A" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      // 첫 화면 깜빡임 방지: 저장된 테마·큰 글씨 설정을 렌더링 전에 적용
+      (function () {
+        try {
+          var s = JSON.parse(localStorage.getItem('poal:settings') || '{}');
+          var dark = s.theme === 'dark' || ((!s.theme || s.theme === 'system') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (dark) document.documentElement.classList.add('dark');
+          if (s.largeText) document.documentElement.classList.add('large-text');
+        } catch (e) {}
+      })();
+    </script>
+    <!--app-head-->
+  </head>
+  <body>
+    <div id="root"><!--app-html--></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

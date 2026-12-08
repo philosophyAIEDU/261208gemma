@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# sitemap 주소는 빌드 시 scripts/prerender.mjs 가 배포 URL로 다시 작성합니다.
+Sitemap: /sitemap.xml

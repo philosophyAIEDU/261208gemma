@@ -1,0 +1,26 @@
+# Netlify 배포 설정
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# 모든 페이지는 빌드 시 사전 렌더링됩니다(dist/<경로>/index.html).
+# 존재하지 않는 경로는 Netlify가 자동으로 dist/404.html 을 404 상태로 제공합니다.
+# 새 모델을 추가하면 routeMetas 에 자동 등록되어 함께 사전 렌더링됩니다.
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    # connect-src: 모드 C(로컬 AI 연결)를 위해 loopback 주소만 추가로 허용합니다.
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; connect-src 'self' http://127.0.0.1:* http://localhost:*; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
